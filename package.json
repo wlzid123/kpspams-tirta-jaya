@@ -1,0 +1,53 @@
+{
+  "name": "kpspams-tirta-jaya",
+  "version": "1.0.0",
+  "description": "Aplikasi Kasir Air Berbasis Masyarakat - KPSPAMS TIRTA JAYA MANDIRI SEJAHTERA",
+  "main": "server-complete.js",
+  "scripts": {
+    "start": "node server-complete.js",
+    "dev": "nodemon server-complete.js",
+    "init-db": "node scripts/initDatabase.js",
+    "seed": "node scripts/seedData.js",
+    "prod": "NODE_ENV=production node server-complete.js",
+    "test": "node test-api.js",
+    "test-business": "node test-business-logic.js",
+    "docs": "node server-complete.js && open http://localhost:3000/api-docs"
+  },
+  "keywords": [
+    "water-billing",
+    "kpspams",
+    "indonesia",
+    "community-water-management",
+    "api",
+    "swagger",
+    "documentation"
+  ],
+  "author": "KPSPAMS TIRTA JAYA MANDIRI SEJAHTERA",
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.6.2",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "express-rate-limit": "^7.1.5",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "jspdf": "^2.5.1",
+    "moment": "^2.29.4",
+    "multer": "^1.4.5-lts.1",
+    "sqlite3": "^5.1.6",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1",
+    "uuid": "^9.0.1",
+    "validator": "^13.11.0",
+    "ws": "^8.14.2",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  }
+}

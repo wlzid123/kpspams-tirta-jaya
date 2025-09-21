@@ -1,0 +1,2469 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KPSPAMS TIRTA JAYA MANDIRI SEJAHTERA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-shadow { box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .animate-fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center">
+                        <span class="text-blue-600 font-bold text-xl">💧</span>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold">KPSPAMS TIRTA JAYA</h1>
+                        <p class="text-blue-100">MANDIRI SEJAHTERA</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm">Selamat datang, Admin</span>
+                    <button onclick="logout()" class="bg-white bg-opacity-20 px-4 py-2 rounded-lg hover:bg-opacity-30 transition">
+                        Keluar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md sticky top-0 z-40">
+        <div class="container mx-auto px-4">
+            <div class="flex space-x-8 overflow-x-auto">
+                <button onclick="showSection('dashboard')" class="nav-btn py-4 px-6 border-b-2 border-blue-500 text-blue-600 font-medium whitespace-nowrap">
+                    📊 Dashboard
+                </button>
+                <button onclick="showSection('customers')" class="nav-btn py-4 px-6 border-b-2 border-transparent hover:border-blue-300 whitespace-nowrap">
+                    👥 Pelanggan
+                </button>
+                <button onclick="showSection('usage')" class="nav-btn py-4 px-6 border-b-2 border-transparent hover:border-blue-300 whitespace-nowrap">
+                    📈 Pemakaian
+                </button>
+                <button onclick="showSection('billing')" class="nav-btn py-4 px-6 border-b-2 border-transparent hover:border-blue-300 whitespace-nowrap">
+                    💰 Tagihan
+                </button>
+                <button onclick="showSection('payment')" class="nav-btn py-4 px-6 border-b-2 border-transparent hover:border-blue-300 whitespace-nowrap">
+                    💳 Pembayaran
+                </button>
+                <button onclick="showSection('reports')" class="nav-btn py-4 px-6 border-b-2 border-transparent hover:border-blue-300 whitespace-nowrap">
+                    📋 Laporan
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="section animate-fade-in">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-xl card-shadow">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Total Pelanggan</p>
+                            <p class="text-3xl font-bold text-blue-600" id="totalCustomers">8</p>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <span class="text-blue-600 text-xl">👥</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl card-shadow">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Pemasukan Bulan Ini</p>
+                            <p class="text-3xl font-bold text-green-600" id="monthlyIncome">Rp 2.450.000</p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                            <span class="text-green-600 text-xl">💰</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl card-shadow">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Tagihan Tertunggak</p>
+                            <p class="text-3xl font-bold text-red-600" id="outstandingBills">3</p>
+                        </div>
+                        <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                            <span class="text-red-600 text-xl">⚠️</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl card-shadow">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Pemakaian Hari Ini</p>
+                            <p class="text-3xl font-bold text-purple-600" id="todayUsage">125 m³</p>
+                        </div>
+                        <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                            <span class="text-purple-600 text-xl">💧</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-xl card-shadow">
+                    <h3 class="text-lg font-semibold mb-4">Grafik Pemakaian per Kategori</h3>
+                    <canvas id="usageChart" width="400" height="200"></canvas>
+                </div>
+                <div class="bg-white p-6 rounded-xl card-shadow">
+                    <h3 class="text-lg font-semibold mb-4">Pemasukan Bulanan</h3>
+                    <canvas id="incomeChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customers Section -->
+        <div id="customers" class="section hidden animate-fade-in">
+            <div class="bg-white rounded-xl card-shadow p-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 space-y-4 md:space-y-0">
+                    <h2 class="text-2xl font-bold">Manajemen Pelanggan</h2>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="showAddCustomerModal()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                            + Tambah Pelanggan
+                        </button>
+                        <button onclick="exportCustomersToExcel()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+                            📊 Export Excel
+                        </button>
+                        <label class="bg-orange-600 text-white px-4 py-2 rounded-lg hover:bg-orange-700 transition cursor-pointer">
+                            📥 Import Excel
+                            <input type="file" id="importCustomersFile" accept=".xlsx,.xls" class="hidden" onchange="importCustomersFromExcel(event)">
+                        </label>
+                        <button onclick="deleteAllCustomers()" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition">
+                            🗑️ Hapus Semua Pelanggan
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="mb-4 flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-4">
+                    <input type="text" id="searchCustomer" placeholder="Cari pelanggan..." class="flex-1 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <select id="filterCategory" class="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                        <option value="">Semua Kategori</option>
+                        <option value="A">Kategori A</option>
+                        <option value="B">Kategori B</option>
+                        <option value="C">Kategori C</option>
+                        <option value="Bisnis">Kategori Bisnis</option>
+                    </select>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full table-auto">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">ID</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Nama</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Alamat</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">No. Sambungan</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Kategori</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">No. HP</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customersTable" class="divide-y divide-gray-200">
+                            <!-- Customer data will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Usage Section -->
+        <div id="usage" class="section hidden animate-fade-in">
+            <div class="bg-white rounded-xl card-shadow p-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 space-y-4 md:space-y-0">
+                    <h2 class="text-2xl font-bold">Pencatatan Pemakaian Air</h2>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="showAddUsageModal()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+                            + Catat Pemakaian
+                        </button>
+                        <button onclick="exportUsageToExcel()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                            📊 Export Excel
+                        </button>
+                        <label class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition cursor-pointer">
+                            📥 Import Excel
+                            <input type="file" id="importUsageFile" accept=".xlsx,.xls" class="hidden" onchange="importUsageFromExcel(event)">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mb-4 flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-4">
+                    <select id="usageMonth" class="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500">
+                        <option value="">Pilih Bulan</option>
+                        <option value="2024-01">Januari 2024</option>
+                        <option value="2024-02">Februari 2024</option>
+                        <option value="2024-03">Maret 2024</option>
+                        <option value="2024-04">April 2024</option>
+                        <option value="2024-05">Mei 2024</option>
+                        <option value="2024-06">Juni 2024</option>
+                        <option value="2024-07">Juli 2024</option>
+                        <option value="2024-08">Agustus 2024</option>
+                        <option value="2024-09">September 2024</option>
+                        <option value="2024-10">Oktober 2024</option>
+                        <option value="2024-11">November 2024</option>
+                        <option value="2024-12">Desember 2024</option>
+                    </select>
+                    <select id="usageCustomerFilter" class="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500">
+                        <option value="">Semua Pelanggan</option>
+                    </select>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full table-auto">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Pelanggan</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Bulan</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Meter Lalu</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Meter Sekarang</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Pemakaian (m³)</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Tarif</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Total Tagihan</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Status</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usageTable" class="divide-y divide-gray-200">
+                            <!-- Usage data will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Billing Section -->
+        <div id="billing" class="section hidden animate-fade-in">
+            <div class="bg-white rounded-xl card-shadow p-6">
+                <h2 class="text-2xl font-bold mb-6">Sistem Tarif & Tagihan</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Tarif per Kategori</h3>
+                        <div class="space-y-4">
+                            <div class="p-4 border rounded-lg">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-medium">Kategori A (Subsidi)</span>
+                                    <span class="text-green-600 font-bold">Rp 2.500/m³</span>
+                                </div>
+                                <p class="text-sm text-gray-600">Tarif dasar untuk masyarakat kurang mampu</p>
+                            </div>
+                            <div class="p-4 border rounded-lg">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-medium">Kategori B (Menengah)</span>
+                                    <span class="text-blue-600 font-bold">Rp 3.500/m³</span>
+                                </div>
+                                <p class="text-sm text-gray-600">Tarif menengah untuk masyarakat umum</p>
+                            </div>
+                            <div class="p-4 border rounded-lg">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-medium">Kategori C (Normal)</span>
+                                    <span class="text-orange-600 font-bold">Rp 4.500/m³</span>
+                                </div>
+                                <p class="text-sm text-gray-600">Tarif normal untuk rumah tangga</p>
+                            </div>
+                            <div class="p-4 border rounded-lg">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-medium">Kategori Bisnis</span>
+                                    <span class="text-red-600 font-bold">Progresif</span>
+                                </div>
+                                <p class="text-sm text-gray-600">0-10m³: Rp 5.000/m³, 11-20m³: Rp 6.000/m³, >20m³: Rp 7.500/m³</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Daftar Tagihan Tertunggak</h3>
+                        <div id="outstandingBillsList" class="space-y-3">
+                            <!-- Outstanding bills will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Section -->
+        <div id="payment" class="section hidden animate-fade-in">
+            <div class="bg-white rounded-xl card-shadow p-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 space-y-4 md:space-y-0">
+                    <h2 class="text-2xl font-bold">Kasir & Pembayaran</h2>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="exportPaymentsToExcel()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition">
+                            📊 Export Pembayaran
+                        </button>
+                        <label class="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition cursor-pointer">
+                            📥 Import Pembayaran
+                            <input type="file" id="importPaymentsFile" accept=".xlsx,.xls" class="hidden" onchange="importPaymentsFromExcel(event)">
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Proses Pembayaran</h3>
+                        <form id="paymentForm" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Pelanggan</label>
+                                <select id="paymentCustomer" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                                    <option value="">-- Pilih Pelanggan --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Bulan Tagihan</label>
+                                <select id="paymentMonth" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                                    <option value="">-- Pilih Bulan --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Total Tagihan</label>
+                                <input type="text" id="paymentAmount" class="w-full px-4 py-2 border rounded-lg bg-gray-50" readonly>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Metode Pembayaran</label>
+                                <select id="paymentMethod" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                                    <option value="">-- Pilih Metode --</option>
+                                    <option value="tunai">Tunai</option>
+                                    <option value="qris">QRIS</option>
+                                    <option value="transfer">Transfer Bank</option>
+                                    <option value="ewallet">E-Wallet</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Jumlah Bayar</label>
+                                <input type="number" id="paidAmount" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                            </div>
+                            <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition font-medium">
+                                Proses Pembayaran
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Riwayat Pembayaran Hari Ini</h3>
+                        <div id="todayPayments" class="space-y-3 max-h-96 overflow-y-auto">
+                            <!-- Today's payments will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Section -->
+        <div id="reports" class="section hidden animate-fade-in">
+            <div class="bg-white rounded-xl card-shadow p-6">
+                <h2 class="text-2xl font-bold mb-6">Laporan & Monitoring</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <button onclick="generateMonthlyReport()" class="p-6 border-2 border-dashed border-blue-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition text-center">
+                        <div class="text-blue-600 text-3xl mb-2">📊</div>
+                        <h3 class="font-semibold text-blue-600">Laporan Bulanan</h3>
+                        <p class="text-sm text-gray-600">Rekap pemasukan & pemakaian</p>
+                    </button>
+                    <button onclick="generateOutstandingReport()" class="p-6 border-2 border-dashed border-red-300 rounded-lg hover:border-red-500 hover:bg-red-50 transition text-center">
+                        <div class="text-red-600 text-3xl mb-2">⚠️</div>
+                        <h3 class="font-semibold text-red-600">Daftar Tunggakan</h3>
+                        <p class="text-sm text-gray-600">Pelanggan dengan tagihan tertunggak</p>
+                    </button>
+                    <button onclick="generateUsageReport()" class="p-6 border-2 border-dashed border-green-300 rounded-lg hover:border-green-500 hover:bg-green-50 transition text-center">
+                        <div class="text-green-600 text-3xl mb-2">💧</div>
+                        <h3 class="font-semibold text-green-600">Laporan Pemakaian</h3>
+                        <p class="text-sm text-gray-600">Analisis pemakaian per kategori</p>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Filter Laporan</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Periode</label>
+                                <select id="reportPeriod" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    <option value="monthly">Bulanan</option>
+                                    <option value="quarterly">Triwulan</option>
+                                    <option value="yearly">Tahunan</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Bulan/Tahun</label>
+                                <input type="month" id="reportDate" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500" value="2024-11">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Kategori</label>
+                                <select id="reportCategory" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    <option value="">Semua Kategori</option>
+                                    <option value="A">Kategori A</option>
+                                    <option value="B">Kategori B</option>
+                                    <option value="C">Kategori C</option>
+                                    <option value="Bisnis">Kategori Bisnis</option>
+                                </select>
+                            </div>
+                            <button onclick="applyReportFilter()" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">
+                                Terapkan Filter
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Export Data</h3>
+                        <div class="space-y-3">
+                            <button onclick="exportToExcel()" class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition flex items-center justify-center space-x-2">
+                                <span>📊</span>
+                                <span>Export ke Excel</span>
+                            </button>
+                            <button onclick="exportToPDF()" class="w-full bg-red-600 text-white py-3 rounded-lg hover:bg-red-700 transition flex items-center justify-center space-x-2">
+                                <span>📄</span>
+                                <span>Export ke PDF</span>
+                            </button>
+                            <button onclick="printReport()" class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition flex items-center justify-center space-x-2">
+                                <span>🖨️</span>
+                                <span>Print Laporan</span>
+                            </button>
+                            <button onclick="sendWhatsAppNotification()" class="w-full bg-green-500 text-white py-3 rounded-lg hover:bg-green-600 transition flex items-center justify-center space-x-2">
+                                <span>📱</span>
+                                <span>Kirim Notifikasi WhatsApp</span>
+                            </button>
+                            <button onclick="sendEmailReport()" class="w-full bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 transition flex items-center justify-center space-x-2">
+                                <span>📧</span>
+                                <span>Kirim via Email</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Report Results -->
+                <div id="reportResults" class="hidden">
+                    <div class="border-t pt-8">
+                        <h3 class="text-lg font-semibold mb-4">Hasil Laporan</h3>
+                        
+                        <!-- Summary Cards -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <p class="text-sm text-blue-600">Total Pelanggan</p>
+                                <p class="text-2xl font-bold text-blue-700" id="reportTotalCustomers">0</p>
+                            </div>
+                            <div class="bg-green-50 p-4 rounded-lg">
+                                <p class="text-sm text-green-600">Total Pemasukan</p>
+                                <p class="text-2xl font-bold text-green-700" id="reportTotalIncome">Rp 0</p>
+                            </div>
+                            <div class="bg-purple-50 p-4 rounded-lg">
+                                <p class="text-sm text-purple-600">Total Pemakaian</p>
+                                <p class="text-2xl font-bold text-purple-700" id="reportTotalUsage">0 m³</p>
+                            </div>
+                            <div class="bg-red-50 p-4 rounded-lg">
+                                <p class="text-sm text-red-600">Tunggakan</p>
+                                <p class="text-2xl font-bold text-red-700" id="reportOutstanding">Rp 0</p>
+                            </div>
+                        </div>
+
+                        <!-- Charts -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <h4 class="font-semibold mb-3">Pemakaian per Kategori</h4>
+                                <canvas id="reportUsageChart" width="400" height="200"></canvas>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <h4 class="font-semibold mb-3">Pemasukan per Kategori</h4>
+                                <canvas id="reportIncomeChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Detailed Table -->
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-semibold mb-3">Detail Laporan</h4>
+                            <div class="overflow-x-auto">
+                                <table class="w-full table-auto">
+                                    <thead class="bg-white">
+                                        <tr>
+                                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Pelanggan</th>
+                                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Kategori</th>
+                                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Pemakaian</th>
+                                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Tagihan</th>
+                                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Status</th>
+                                            <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Tgl Bayar</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="reportDetailTable" class="bg-white divide-y divide-gray-200">
+                                        <!-- Report details will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Add Customer Modal -->
+    <div id="addCustomerModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-md w-full p-6">
+            <h3 class="text-xl font-bold mb-4">Tambah Pelanggan Baru</h3>
+            <form id="addCustomerForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">ID Pelanggan</label>
+                    <input type="text" id="customerId" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Nama</label>
+                    <input type="text" id="customerName" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Alamat</label>
+                    <input type="text" id="customerAddress" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">No. Sambungan</label>
+                    <input type="text" id="customerConnection" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Kategori</label>
+                    <select id="customerCategory" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        <option value="">-- Pilih Kategori --</option>
+                        <option value="A">Kategori A</option>
+                        <option value="B">Kategori B</option>
+                        <option value="C">Kategori C</option>
+                        <option value="Bisnis">Kategori Bisnis</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">No. HP</label>
+                    <input type="tel" id="customerPhone" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div class="flex space-x-4">
+                    <button type="button" onclick="closeModal('addCustomerModal')" class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg hover:bg-gray-400 transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Usage Modal -->
+    <div id="addUsageModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-lg w-full p-6">
+            <h3 class="text-xl font-bold mb-4">Catat Pemakaian Air</h3>
+            <form id="addUsageForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Pelanggan</label>
+                    <select id="usageCustomerId" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500" required>
+                        <option value="">-- Pilih Pelanggan --</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Bulan</label>
+                    <input type="month" id="usageMonthInput" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500" required>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Meter Bulan Lalu</label>
+                        <input type="number" id="previousMeter" class="w-full px-4 py-2 border rounded-lg bg-gray-100 focus:ring-2 focus:ring-green-500" readonly>
+                        <p class="text-xs text-gray-500 mt-1">Otomatis terisi dari data sebelumnya</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Meter Sekarang</label>
+                        <input type="number" id="currentMeter" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500" step="0.1" min="0" required>
+                        <p class="text-xs text-gray-500 mt-1">Masukkan angka meter saat ini</p>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Pemakaian (m³)</label>
+                    <input type="number" id="usageAmount" class="w-full px-4 py-2 border rounded-lg bg-gray-100 focus:ring-2 focus:ring-green-500" readonly>
+                    <p class="text-xs text-gray-500 mt-1">Otomatis dihitung: Meter Sekarang - Meter Lalu</p>
+                </div>
+                <div id="calculatedBill" class="p-4 bg-gray-50 rounded-lg hidden">
+                    <p class="text-sm text-gray-600">Total Tagihan:</p>
+                    <p class="text-xl font-bold text-green-600" id="billAmount">Rp 0</p>
+                </div>
+                <div class="flex space-x-4">
+                    <button type="button" onclick="closeModal('addUsageModal')" class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg hover:bg-gray-400 transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div id="receiptModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-md w-full p-6">
+            <div id="receiptContent" class="text-center">
+                <!-- Receipt content will be generated here -->
+            </div>
+            <div class="flex space-x-2 mt-6">
+                <button onclick="closeModal('receiptModal')" class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg hover:bg-gray-400 transition">
+                    Tutup
+                </button>
+                <button onclick="printReceipt()" class="flex-1 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition">
+                    Print
+                </button>
+                <button onclick="downloadReceipt()" class="flex-1 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">
+                    Download PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage with localStorage
+        function loadDataFromLocalStorage() {
+            customers = JSON.parse(localStorage.getItem('customers') || 'null') || [
+                { id: 'A001', name: 'Siti Aminah', address: 'RT 01 / RW 02, Desa Jaya', connection: '1001', category: 'A', phone: '081234567890' },
+                { id: 'A002', name: 'Budi Santoso', address: 'RT 03 / RW 02, Desa Jaya', connection: '1002', category: 'A', phone: '081234567891' },
+                { id: 'B001', name: 'Agus Prasetyo', address: 'RT 05 / RW 03, Desa Jaya', connection: '2001', category: 'B', phone: '081234567892' },
+                { id: 'B002', name: 'Wati Nurhaliza', address: 'RT 06 / RW 03, Desa Jaya', connection: '2002', category: 'B', phone: '081234567893' },
+                { id: 'C001', name: 'Hendra Wijaya', address: 'RT 08 / RW 04, Desa Jaya', connection: '3001', category: 'C', phone: '081234567894' },
+                { id: 'C002', name: 'Lina Kartika', address: 'RT 09 / RW 04, Desa Jaya', connection: '3002', category: 'C', phone: '081234567895' },
+                { id: 'BS001', name: 'Warung Sumber Rejeki', address: 'RT 10 / RW 05, Desa Jaya', connection: '4001', category: 'Bisnis', phone: '081234567896' },
+                { id: 'BS002', name: 'Toko Mandiri', address: 'RT 11 / RW 05, Desa Jaya', connection: '4002', category: 'Bisnis', phone: '081234567897' }
+            ];
+            usage = JSON.parse(localStorage.getItem('usage') || 'null') || [
+                { customerId: 'A001', month: '2024-11', usage: 15, bill: 37500, paid: false, currentMeter: 1250, previousMeter: 1235 },
+                { customerId: 'A002', month: '2024-11', usage: 12, bill: 30000, paid: true, currentMeter: 980, previousMeter: 968 },
+                { customerId: 'B001', month: '2024-11', usage: 18, bill: 63000, paid: false, currentMeter: 1580, previousMeter: 1562 },
+                { customerId: 'B002', month: '2024-11', usage: 20, bill: 70000, paid: true, currentMeter: 1420, previousMeter: 1400 },
+                { customerId: 'C001', month: '2024-11', usage: 25, bill: 112500, paid: false, currentMeter: 2150, previousMeter: 2125 },
+                { customerId: 'C002', month: '2024-11', usage: 22, bill: 99000, paid: true, currentMeter: 1890, previousMeter: 1868 },
+                { customerId: 'BS001', month: '2024-11', usage: 35, bill: 237500, paid: true, currentMeter: 3250, previousMeter: 3215 },
+                { customerId: 'BS002', month: '2024-11', usage: 28, bill: 185000, paid: false, currentMeter: 2780, previousMeter: 2752 }
+            ];
+            meterReadings = JSON.parse(localStorage.getItem('meterReadings') || 'null') || [
+                { customerId: 'A001', month: '2024-10', reading: 1235 },
+                { customerId: 'A001', month: '2024-11', reading: 1250 },
+                { customerId: 'A002', month: '2024-10', reading: 968 },
+                { customerId: 'A002', month: '2024-11', reading: 980 },
+                { customerId: 'B001', month: '2024-10', reading: 1562 },
+                { customerId: 'B001', month: '2024-11', reading: 1580 },
+                { customerId: 'B002', month: '2024-10', reading: 1400 },
+                { customerId: 'B002', month: '2024-11', reading: 1420 },
+                { customerId: 'C001', month: '2024-10', reading: 2125 },
+                { customerId: 'C001', month: '2024-11', reading: 2150 },
+                { customerId: 'C002', month: '2024-10', reading: 1868 },
+                { customerId: 'C002', month: '2024-11', reading: 1890 },
+                { customerId: 'BS001', month: '2024-10', reading: 3215 },
+                { customerId: 'BS001', month: '2024-11', reading: 3250 },
+                { customerId: 'BS002', month: '2024-10', reading: 2752 },
+                { customerId: 'BS002', month: '2024-11', reading: 2780 }
+            ];
+            payments = JSON.parse(localStorage.getItem('payments') || 'null') || [];
+        }
+        function saveDataToLocalStorage() {
+            localStorage.setItem('customers', JSON.stringify(customers));
+            localStorage.setItem('usage', JSON.stringify(usage));
+            localStorage.setItem('meterReadings', JSON.stringify(meterReadings));
+            localStorage.setItem('payments', JSON.stringify(payments));
+        }
+        let customers, usage, meterReadings, payments;
+
+        // Tariff rates
+        const tariffs = {
+            'A': 2500,
+            'B': 3500,
+            'C': 4500,
+            'Bisnis': { tier1: 5000, tier2: 6000, tier3: 7500 }
+        };
+
+        // Report charts
+        let reportUsageChart, reportIncomeChart;
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDataFromLocalStorage();
+            initializeApp();
+        });
+
+        function initializeApp() {
+            renderCustomers();
+            renderUsage();
+            updateDashboard();
+            renderOutstandingBills();
+            populateCustomerSelects();
+            initializeCharts();
+            
+            // Event listeners
+            document.getElementById('searchCustomer').addEventListener('input', filterCustomers);
+            document.getElementById('filterCategory').addEventListener('change', filterCustomers);
+            document.getElementById('usageMonth').addEventListener('change', filterUsage);
+            document.getElementById('usageCustomerFilter').addEventListener('change', filterUsage);
+            document.getElementById('addCustomerForm').addEventListener('submit', addCustomer);
+            document.getElementById('addUsageForm').addEventListener('submit', addUsage);
+            document.getElementById('paymentForm').addEventListener('submit', processPayment);
+            document.getElementById('paymentCustomer').addEventListener('change', loadCustomerBills);
+            document.getElementById('usageAmount').addEventListener('input', calculateBill);
+            document.getElementById('usageCustomerId').addEventListener('change', loadPreviousMeter);
+            document.getElementById('usageMonthInput').addEventListener('change', loadPreviousMeter);
+            document.getElementById('currentMeter').addEventListener('input', calculateUsageFromMeter);
+        }
+
+        // Navigation
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName).classList.remove('hidden');
+            
+            // Update navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('border-blue-500', 'text-blue-600');
+                btn.classList.add('border-transparent');
+            });
+            
+            event.target.classList.add('border-blue-500', 'text-blue-600');
+            event.target.classList.remove('border-transparent');
+        }
+
+        // Customer Management
+        function renderCustomers() {
+            const tbody = document.getElementById('customersTable');
+            tbody.innerHTML = '';
+            
+            customers.forEach(customer => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-4 py-3 text-sm">${customer.id}</td>
+                    <td class="px-4 py-3 text-sm font-medium">${customer.name}</td>
+                    <td class="px-4 py-3 text-sm">${customer.address}</td>
+                    <td class="px-4 py-3 text-sm">${customer.connection}</td>
+                    <td class="px-4 py-3">
+                        <span class="px-2 py-1 text-xs rounded-full ${getCategoryColor(customer.category)}">
+                            ${customer.category}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-sm">${customer.phone}</td>
+                    <td class="px-4 py-3">
+                        <div class="flex space-x-2">
+                            <button onclick="editCustomer('${customer.id}')" class="bg-blue-100 text-blue-700 px-3 py-1 rounded-md text-sm hover:bg-blue-200 transition">
+                                ✏️ Edit
+                            </button>
+                            <button onclick="deleteCustomer('${customer.id}')" class="bg-red-100 text-red-700 px-3 py-1 rounded-md text-sm hover:bg-red-200 transition">
+                                🗑️ Hapus
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function getCategoryColor(category) {
+            const colors = {
+                'A': 'bg-green-100 text-green-800',
+                'B': 'bg-blue-100 text-blue-800',
+                'C': 'bg-orange-100 text-orange-800',
+                'Bisnis': 'bg-red-100 text-red-800'
+            };
+            return colors[category] || 'bg-gray-100 text-gray-800';
+        }
+
+        function filterCustomers() {
+            const search = document.getElementById('searchCustomer').value.toLowerCase();
+            const category = document.getElementById('filterCategory').value;
+            
+            const filteredCustomers = customers.filter(customer => {
+                const matchesSearch = customer.name.toLowerCase().includes(search) || 
+                                    customer.id.toLowerCase().includes(search) ||
+                                    customer.address.toLowerCase().includes(search);
+                const matchesCategory = !category || customer.category === category;
+                return matchesSearch && matchesCategory;
+            });
+            
+            renderFilteredCustomers(filteredCustomers);
+        }
+
+        function renderFilteredCustomers(filteredCustomers) {
+            const tbody = document.getElementById('customersTable');
+            tbody.innerHTML = '';
+            
+            filteredCustomers.forEach(customer => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-4 py-3 text-sm">${customer.id}</td>
+                    <td class="px-4 py-3 text-sm font-medium">${customer.name}</td>
+                    <td class="px-4 py-3 text-sm">${customer.address}</td>
+                    <td class="px-4 py-3 text-sm">${customer.connection}</td>
+                    <td class="px-4 py-3">
+                        <span class="px-2 py-1 text-xs rounded-full ${getCategoryColor(customer.category)}">
+                            ${customer.category}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-sm">${customer.phone}</td>
+                    <td class="px-4 py-3">
+                        <div class="flex space-x-2">
+                            <button onclick="editCustomer('${customer.id}')" class="bg-blue-100 text-blue-700 px-3 py-1 rounded-md text-sm hover:bg-blue-200 transition">
+                                ✏️ Edit
+                            </button>
+                            <button onclick="deleteCustomer('${customer.id}')" class="bg-red-100 text-red-700 px-3 py-1 rounded-md text-sm hover:bg-red-200 transition">
+                                🗑️ Hapus
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // ...existing code...
+        // Perbaikan fungsi addCustomer tanpa duplikasi dan error
+        function addCustomer(e) {
+            e.preventDefault();
+            const customerData = {
+                id: document.getElementById('customerId').value,
+                name: document.getElementById('customerName').value,
+                address: document.getElementById('customerAddress').value,
+                connection: document.getElementById('customerConnection').value,
+                category: document.getElementById('customerCategory').value,
+                phone: document.getElementById('customerPhone').value
+            };
+            if (window.editingCustomerId) {
+                // Edit mode
+                const index = customers.findIndex(c => c.id === window.editingCustomerId);
+                if (index >= 0) {
+                    customers[index] = customerData;
+                    alert('Data pelanggan berhasil diupdate!');
+                }
+                delete window.editingCustomerId;
+            } else {
+                // Add mode - check for duplicate ID
+                if (customers.some(c => c.id === customerData.id)) {
+                    alert('ID Pelanggan sudah ada! Gunakan ID yang berbeda.');
+                    return;
+                }
+                customers.push(customerData);
+                alert('Pelanggan berhasil ditambahkan!');
+            }
+            saveDataToLocalStorage();
+            renderCustomers();
+            populateCustomerSelects();
+            updateDashboard();
+            closeModal('addCustomerModal');
+            resetCustomerForm();
+        }
+        // ...existing code...
+
+        // Usage Management
+        function renderUsage() {
+            const tbody = document.getElementById('usageTable');
+            function addUsage(e) {
+                e.preventDefault();
+                const customerId = document.getElementById('usageCustomerId').value;
+                const month = document.getElementById('usageMonthInput').value;
+                const previousMeter = parseFloat(document.getElementById('previousMeter').value) || 0;
+                const currentMeter = parseFloat(document.getElementById('currentMeter').value);
+                const usageAmount = parseFloat(document.getElementById('usageAmount').value);
+                // Validation
+                if (currentMeter < previousMeter) {
+                    alert('Meter sekarang tidak boleh lebih kecil dari meter bulan lalu!');
+                    return;
+                }
+                const customer = customers.find(c => c.id === customerId);
+                const bill = calculateTariff(customer.category, usageAmount);
+                if (window.editingUsage) {
+                    // Edit mode
+                    const existingIndex = usage.findIndex(u => u.customerId === window.editingUsage.customerId && u.month === window.editingUsage.month );
+                    if (existingIndex >= 0) {
+                        const wasAlreadyPaid = usage[existingIndex].paid;
+                        // If it was paid, remove the payment record and reset status
+                        if (wasAlreadyPaid) {
+                            payments = payments.filter(p => !(p.customerId === customerId && p.month === month) );
+                        }
+                        usage[existingIndex] = { customerId, month, usage: usageAmount, bill, paid: false, previousMeter, currentMeter };
+                        // Update meter reading
+                        const meterIndex = meterReadings.findIndex(m => m.customerId === customerId && m.month === month );
+                        if (meterIndex >= 0) {
+                            meterReadings[meterIndex].reading = currentMeter;
+                        } else {
+                            meterReadings.push({ customerId, month, reading: currentMeter });
+                        }
+                        alert('Data pemakaian berhasil diupdate!');
+                    }
+                    delete window.editingUsage;
+                } else {
+                    // Add mode - check if usage already exists
+                    const existingIndex = usage.findIndex(u => u.customerId === customerId && u.month === month);
+                    const usageData = { customerId, month, usage: usageAmount, bill, paid: false, previousMeter, currentMeter };
+                    if (existingIndex >= 0) {
+                        if (!confirm('Data pemakaian untuk bulan ini sudah ada. Yakin ingin menimpa data yang ada?')) {
+                            return;
+                        }
+                        usage[existingIndex] = usageData;
+                    } else {
+                        usage.push(usageData);
+                    }
+                    // Save meter reading
+                    const meterIndex = meterReadings.findIndex(m => m.customerId === customerId && m.month === month );
+                    if (meterIndex >= 0) {
+                        meterReadings[meterIndex].reading = currentMeter;
+                    } else {
+                        meterReadings.push({ customerId, month, reading: currentMeter });
+                    }
+                    alert('Pemakaian berhasil dicatat!');
+                }
+                saveDataToLocalStorage();
+                renderUsage();
+                updateDashboard();
+                renderOutstandingBills();
+                renderTodayPayments();
+                closeModal('addUsageModal');
+                resetUsageForm();
+            }
+            tbody.innerHTML = '';
+            
+            filteredUsage.forEach(record => {
+                const customer = customers.find(c => c.id === record.customerId);
+                if (!customer) return;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-4 py-3 text-sm font-medium">${customer.name}</td>
+                    <td class="px-4 py-3 text-sm">${formatMonth(record.month)}</td>
+                    <td class="px-4 py-3 text-sm text-center">${record.previousMeter || '-'}</td>
+                    <td class="px-4 py-3 text-sm text-center font-medium">${record.currentMeter || '-'}</td>
+                    <td class="px-4 py-3 text-sm text-center">${record.usage} m³</td>
+                    <td class="px-4 py-3 text-sm">Rp ${getTariffDisplay(customer.category)}</td>
+                    <td class="px-4 py-3 text-sm font-medium">Rp ${record.bill.toLocaleString('id-ID')}</td>
+                    <td class="px-4 py-3">
+                        <span class="px-2 py-1 text-xs rounded-full ${record.paid ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${record.paid ? 'Lunas' : 'Belum Bayar'}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3">
+                        ${!record.paid ? `<button onclick="payBill('${record.customerId}', '${record.month}')" class="text-green-600 hover:text-green-800 mr-2">Bayar</button>` : ''}
+                        <button onclick="editUsage('${record.customerId}', '${record.month}')" class="text-blue-600 hover:text-blue-800 mr-2">Edit</button>
+                        <button onclick="deleteUsage('${record.customerId}', '${record.month}')" class="text-red-600 hover:text-red-800">Hapus</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function showAddUsageModal() {
+            resetUsageForm();
+            document.getElementById('addUsageModal').classList.remove('hidden');
+            document.getElementById('usageMonthInput').value = '2024-12'; // Current month
+        }
+
+        function loadPreviousMeter() {
+            const customerId = document.getElementById('usageCustomerId').value;
+            const currentMonth = document.getElementById('usageMonthInput').value;
+            
+            if (!customerId || !currentMonth) {
+                document.getElementById('previousMeter').value = '';
+                return;
+            }
+            
+            // Calculate previous month
+            const [year, month] = currentMonth.split('-');
+            const currentDate = new Date(year, month - 1, 1);
+            const previousDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
+            const previousMonth = `${previousDate.getFullYear()}-${String(previousDate.getMonth() + 1).padStart(2, '0')}`;
+            
+            // Find previous meter reading
+            const previousReading = meterReadings.find(r => 
+                r.customerId === customerId && r.month === previousMonth
+            );
+            
+            if (previousReading) {
+                document.getElementById('previousMeter').value = previousReading.reading;
+            } else {
+                // If no previous reading, try to get the latest reading for this customer
+                const customerReadings = meterReadings
+                    .filter(r => r.customerId === customerId)
+                    .sort((a, b) => b.month.localeCompare(a.month));
+                
+                if (customerReadings.length > 0) {
+                    document.getElementById('previousMeter').value = customerReadings[0].reading;
+                } else {
+                    document.getElementById('previousMeter').value = 0;
+                }
+            }
+            
+            // Recalculate usage if current meter is already filled
+            calculateUsageFromMeter();
+        }
+
+        function calculateUsageFromMeter() {
+            const previousMeter = parseFloat(document.getElementById('previousMeter').value) || 0;
+            const currentMeter = parseFloat(document.getElementById('currentMeter').value) || 0;
+            
+            if (currentMeter < previousMeter) {
+                document.getElementById('usageAmount').value = '';
+                document.getElementById('calculatedBill').classList.add('hidden');
+                return;
+            }
+            
+            const usage = currentMeter - previousMeter;
+            document.getElementById('usageAmount').value = usage;
+            
+            // Calculate bill
+            calculateBill();
+        }
+
+        function resetUsageForm() {
+            document.getElementById('addUsageForm').reset();
+            document.getElementById('usageCustomerId').disabled = false;
+            document.getElementById('usageMonthInput').disabled = false;
+            document.getElementById('currentMeter').disabled = false;
+            document.getElementById('calculatedBill').classList.add('hidden');
+            document.getElementById('previousMeter').value = '';
+            document.getElementById('currentMeter').value = '';
+            document.getElementById('usageAmount').value = '';
+            document.querySelector('#addUsageModal h3').textContent = 'Catat Pemakaian Air';
+            document.querySelector('#addUsageForm button[type="submit"]').textContent = 'Simpan';
+            delete window.editingUsage;
+        }
+
+        function processPayment(e) {
+            e.preventDefault();
+            const customerId = document.getElementById('paymentCustomer').value;
+            const month = document.getElementById('paymentMonth').value;
+            const method = document.getElementById('paymentMethod').value;
+            const paidAmount = parseFloat(document.getElementById('paidAmount').value);
+            const billRecord = usage.find(u => u.customerId === customerId && u.month === month);
+            const customer = customers.find(c => c.id === customerId);
+            if (!billRecord || !customer) {
+                alert('Data tidak ditemukan!');
+                return;
+            }
+            if (paidAmount < billRecord.bill) {
+                alert('Jumlah pembayaran kurang dari tagihan!');
+                return;
+            }
+            // Mark as paid
+            billRecord.paid = true;
+            // Record payment
+            const payment = {
+                id: Date.now(),
+                customerId,
+                customerName: customer.name,
+                month,
+                amount: billRecord.bill,
+                paidAmount,
+                change: paidAmount - billRecord.bill,
+                method,
+                date: new Date().toISOString(),
+                receiptNumber: `RCP${Date.now()}`
+            };
+            payments.push(payment);
+            saveDataToLocalStorage();
+            renderUsage();
+            renderOutstandingBills();
+            renderTodayPayments();
+            updateDashboard();
+            // Show receipt
+            showReceipt(payment);
+            // Reset form
+            document.getElementById('paymentForm').reset();
+            alert('Pembayaran berhasil diproses!');
+        }
+            // Validation
+            if (currentMeter < previousMeter) {
+                alert('Meter sekarang tidak boleh lebih kecil dari meter bulan lalu!');
+                return;
+            }
+            
+            const customer = customers.find(c => c.id === customerId);
+            const bill = calculateTariff(customer.category, usageAmount);
+            
+            if (window.editingUsage) {
+                // Edit mode
+                const existingIndex = usage.findIndex(u => 
+                    u.customerId === window.editingUsage.customerId && 
+                    u.month === window.editingUsage.month
+                );
+                
+                if (existingIndex >= 0) {
+                    const wasAlreadyPaid = usage[existingIndex].paid;
+                    
+                    // If it was paid, remove the payment record and reset status
+                    if (wasAlreadyPaid) {
+                        payments = payments.filter(p => 
+                            !(p.customerId === customerId && p.month === month)
+                        );
+                    }
+                    
+                    usage[existingIndex] = { 
+                        customerId, 
+                        month, 
+                        usage: usageAmount, 
+                        bill, 
+                        paid: false,
+                        previousMeter,
+                        currentMeter
+                    };
+                    
+                    // Update meter reading
+                    const meterIndex = meterReadings.findIndex(m => 
+                        m.customerId === customerId && m.month === month
+                    );
+                    if (meterIndex >= 0) {
+                        meterReadings[meterIndex].reading = currentMeter;
+                    } else {
+                        meterReadings.push({ customerId, month, reading: currentMeter });
+                    }
+                    
+                    alert('Data pemakaian berhasil diupdate!');
+                }
+                delete window.editingUsage;
+            } else {
+                // Add mode - check if usage already exists
+                const existingIndex = usage.findIndex(u => u.customerId === customerId && u.month === month);
+                
+                const usageData = { 
+                    customerId, 
+                    month, 
+                    usage: usageAmount, 
+                    bill, 
+                    paid: false,
+                    previousMeter,
+                    currentMeter
+                };
+                
+                if (existingIndex >= 0) {
+                    if (!confirm('Data pemakaian untuk bulan ini sudah ada. Yakin ingin menimpa data yang ada?')) {
+                        return;
+                    }
+                    usage[existingIndex] = usageData;
+                } else {
+                    usage.push(usageData);
+                }
+                
+                // Save meter reading
+                const meterIndex = meterReadings.findIndex(m => 
+                    m.customerId === customerId && m.month === month
+                );
+                if (meterIndex >= 0) {
+                    meterReadings[meterIndex].reading = currentMeter;
+                } else {
+                    meterReadings.push({ customerId, month, reading: currentMeter });
+                }
+                
+                alert('Pemakaian berhasil dicatat!');
+            }
+            
+            renderUsage();
+            updateDashboard();
+            renderOutstandingBills();
+            renderTodayPayments();
+            closeModal('addUsageModal');
+            resetUsageForm();
+        }
+
+        function deleteUsage(customerId, month) {
+            const usageRecord = usage.find(u => u.customerId === customerId && u.month === month);
+            if (!usageRecord) return;
+            
+            if (usageRecord.paid) {
+                if (!confirm('Data pemakaian ini sudah dibayar. Yakin ingin menghapus? Data pembayaran juga akan dihapus.')) {
+                    return;
+                }
+                // Remove related payment
+                payments = payments.filter(p => !(p.customerId === customerId && p.month === month));
+            } else {
+                if (!confirm('Yakin ingin menghapus data pemakaian ini?')) {
+                    return;
+                }
+            }
+            
+            // Remove usage record
+            usage = usage.filter(u => !(u.customerId === customerId && u.month === month));
+            
+            renderUsage();
+            updateDashboard();
+            renderOutstandingBills();
+            renderTodayPayments();
+            alert('Data pemakaian berhasil dihapus!');
+        }
+
+        // Payment Management
+        function populateCustomerSelects() {
+            const selects = ['paymentCustomer', 'usageCustomerId', 'usageCustomerFilter'];
+            
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                const currentValue = select.value;
+                
+                // Clear existing options except the first one
+                while (select.children.length > 1) {
+                    select.removeChild(select.lastChild);
+                }
+                
+                customers.forEach(customer => {
+                    const option = document.createElement('option');
+                    option.value = customer.id;
+                    option.textContent = `${customer.id} - ${customer.name}`;
+                    select.appendChild(option);
+                });
+                
+                select.value = currentValue;
+            });
+        }
+
+        function loadCustomerBills() {
+            const customerId = document.getElementById('paymentCustomer').value;
+            const monthSelect = document.getElementById('paymentMonth');
+            
+            // Clear existing options
+            monthSelect.innerHTML = '<option value="">-- Pilih Bulan --</option>';
+            
+            if (!customerId) {
+                document.getElementById('paymentAmount').value = '';
+                return;
+            }
+            
+            // Find unpaid bills for this customer
+            const unpaidBills = usage.filter(u => u.customerId === customerId && !u.paid);
+            
+            unpaidBills.forEach(bill => {
+                const option = document.createElement('option');
+                option.value = bill.month;
+                option.textContent = `${formatMonth(bill.month)} - Rp ${bill.bill.toLocaleString('id-ID')}`;
+                monthSelect.appendChild(option);
+            });
+            
+            // Auto-select if only one bill
+            if (unpaidBills.length === 1) {
+                monthSelect.value = unpaidBills[0].month;
+                document.getElementById('paymentAmount').value = `Rp ${unpaidBills[0].bill.toLocaleString('id-ID')}`;
+            }
+        }
+
+        function deleteCustomer(customerId) {
+            const customer = customers.find(c => c.id === customerId);
+            if (!customer) {
+                alert('Data pelanggan tidak ditemukan!');
+                return;
+            }
+            // Check if customer has usage records
+            const customerUsage = usage.filter(u => u.customerId === customerId);
+            const customerPayments = payments.filter(p => p.customerId === customerId);
+            let confirmMessage = `Yakin ingin menghapus pelanggan "${customer.name}"?`;
+            if (customerUsage.length > 0 || customerPayments.length > 0) {
+                confirmMessage += `\n\nPerhatian: Pelanggan ini memiliki:`;
+                if (customerUsage.length > 0) {
+                    confirmMessage += `\n- ${customerUsage.length} data pemakaian`;
+                }
+                if (customerPayments.length > 0) {
+                    confirmMessage += `\n- ${customerPayments.length} data pembayaran`;
+                }
+                confirmMessage += `\n\nSemua data terkait akan ikut terhapus!`;
+            }
+            if (confirm(confirmMessage)) {
+                try {
+                    // Remove customer
+                    const customerIndex = customers.findIndex(c => c.id === customerId);
+                    if (customerIndex >= 0) {
+                        customers.splice(customerIndex, 1);
+                    }
+                    // Remove related usage records
+                    for (let i = usage.length - 1; i >= 0; i--) {
+                        if (usage[i].customerId === customerId) {
+                            usage.splice(i, 1);
+                        }
+                    }
+                    // Remove related payments
+                    for (let i = payments.length - 1; i >= 0; i--) {
+                        if (payments[i].customerId === customerId) {
+                            payments.splice(i, 1);
+                        }
+                    }
+                    // Remove related meter readings
+                    for (let i = meterReadings.length - 1; i >= 0; i--) {
+                        if (meterReadings[i].customerId === customerId) {
+                            meterReadings.splice(i, 1);
+                        }
+                    }
+                    saveDataToLocalStorage();
+                    // Update all displays
+                    renderCustomers();
+                    renderUsage();
+                    renderTodayPayments();
+                    populateCustomerSelects();
+                    updateDashboard();
+                    renderOutstandingBills();
+                    alert(`Pelanggan "${customer.name}" dan semua data terkait berhasil dihapus!`);
+                } catch (error) {
+                    console.error('Error deleting customer:', error);
+                    alert('Terjadi kesalahan saat menghapus data pelanggan!');
+                }
+            }
+        }
+        // ...existing code...
+            
+            document.getElementById('receiptModal').classList.remove('hidden');
+            window.currentReceipt = payment;
+        }
+
+        function downloadReceipt() {
+            if (!window.jsPDF) {
+                alert('PDF library tidak tersedia');
+                return;
+            }
+            
+            const { jsPDF } = window.jsPDF;
+            const doc = new jsPDF();
+            const payment = window.currentReceipt;
+            
+            // Header
+            doc.setFontSize(16);
+            doc.text('KPSPAMS TIRTA JAYA', 105, 20, { align: 'center' });
+            doc.setFontSize(12);
+            doc.text('MANDIRI SEJAHTERA', 105, 30, { align: 'center' });
+            doc.setFontSize(10);
+            doc.text('Bukti Pembayaran', 105, 40, { align: 'center' });
+            
+            // Content
+            doc.setFontSize(10);
+            let y = 60;
+            doc.text(`No. Struk: ${payment.receiptNumber}`, 20, y);
+            y += 10;
+            doc.text(`Tanggal: ${new Date(payment.date).toLocaleDateString('id-ID')}`, 20, y);
+            y += 10;
+            doc.text(`Pelanggan: ${payment.customerName}`, 20, y);
+            y += 10;
+            doc.text(`Periode: ${formatMonth(payment.month)}`, 20, y);
+            y += 10;
+            doc.text(`Tagihan: Rp ${payment.amount.toLocaleString('id-ID')}`, 20, y);
+            y += 10;
+            doc.text(`Dibayar: Rp ${payment.paidAmount.toLocaleString('id-ID')}`, 20, y);
+            y += 10;
+            doc.text(`Kembalian: Rp ${payment.change.toLocaleString('id-ID')}`, 20, y);
+            y += 10;
+            doc.text(`Metode: ${payment.method}`, 20, y);
+            
+            // Footer
+            y += 20;
+            doc.text('Terima kasih atas pembayaran Anda', 105, y, { align: 'center' });
+            
+            doc.save(`struk-${payment.receiptNumber}.pdf`);
+        }
+
+        function printReceipt() {
+            const receiptContent = document.getElementById('receiptContent').innerHTML;
+            const printWindow = window.open('', '_blank');
+            
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Struk Pembayaran</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; font-size: 12px; margin: 20px; }
+                        .text-center { text-align: center; }
+                        .text-sm { font-size: 10px; }
+                        .text-xs { font-size: 9px; }
+                        .font-bold { font-weight: bold; }
+                        .font-mono { font-family: monospace; }
+                        .border-t { border-top: 1px solid #000; }
+                        .border-b { border-bottom: 1px solid #000; }
+                        .py-4 { padding: 10px 0; }
+                        .space-y-2 > * + * { margin-top: 5px; }
+                        .flex { display: flex; }
+                        .justify-between { justify-content: space-between; }
+                        .mt-4 { margin-top: 10px; }
+                        .mb-4 { margin-bottom: 10px; }
+                        .text-gray-600 { color: #666; }
+                        .text-gray-500 { color: #999; }
+                        @media print {
+                            body { margin: 0; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    ${receiptContent}
+                </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            printWindow.focus();
+            
+            setTimeout(() => {
+                printWindow.print();
+                printWindow.close();
+            }, 250);
+        }
+
+        function renderTodayPayments() {
+            const container = document.getElementById('todayPayments');
+            const today = new Date().toDateString();
+            const todayPayments = payments.filter(p => new Date(p.date).toDateString() === today);
+            
+            if (todayPayments.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center">Belum ada pembayaran hari ini</p>';
+                return;
+            }
+            
+            container.innerHTML = todayPayments.map(payment => `
+                <div class="p-3 border rounded-lg">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="font-medium">${payment.customerName}</p>
+                            <p class="text-sm text-gray-600">${formatMonth(payment.month)}</p>
+                            <p class="text-sm text-green-600 font-medium">Rp ${payment.amount.toLocaleString('id-ID')}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs text-gray-500">${new Date(payment.date).toLocaleTimeString('id-ID')}</p>
+                            <p class="text-xs capitalize">${payment.method}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Dashboard & Reports
+        function deleteAllCustomers() {
+            const totalCustomers = customers.length;
+            const totalUsage = usage.length;
+            const totalPayments = payments.length;
+            const totalMeterReadings = meterReadings.length;
+            if (totalCustomers === 0) {
+                alert('Tidak ada data pelanggan untuk dihapus!');
+                return;
+            }
+            let confirmMessage = `⚠️ PERINGATAN: Anda akan menghapus SEMUA DATA SISTEM!\n\n`;
+            confirmMessage += `Data yang akan dihapus:\n`;
+            confirmMessage += `• ${totalCustomers} data pelanggan\n`;
+            confirmMessage += `• ${totalUsage} data pemakaian\n`;
+            confirmMessage += `• ${totalPayments} data pembayaran\n`;
+            confirmMessage += `• ${totalMeterReadings} data meter\n\n`;
+            confirmMessage += `TINDAKAN INI TIDAK DAPAT DIBATALKAN!\n\n`;
+            confirmMessage += `Ketik "HAPUS SEMUA" untuk konfirmasi:`;
+            const userInput = prompt(confirmMessage);
+            if (userInput === "HAPUS SEMUA") {
+                try {
+                    // Clear all data arrays
+                    customers.length = 0;
+                    usage.length = 0;
+                    payments.length = 0;
+                    meterReadings.length = 0;
+                    saveDataToLocalStorage();
+                    // Update all displays
+                    renderCustomers();
+                    renderUsage();
+                    renderTodayPayments();
+                    populateCustomerSelects();
+                    updateDashboard();
+                    renderOutstandingBills();
+                    // Hide report results if shown
+                    document.getElementById('reportResults').classList.add('hidden');
+                    alert(`✅ SEMUA DATA BERHASIL DIHAPUS!\n\nTotal data yang dihapus:\n• ${totalCustomers} pelanggan\n• ${totalUsage} pemakaian\n• ${totalPayments} pembayaran\n• ${totalMeterReadings} meter\n\nSistem telah direset ke kondisi awal.`);
+                } catch (error) {
+                    console.error('Error deleting all data:', error);
+                    alert('❌ Terjadi kesalahan saat menghapus data!');
+                }
+            } else if (userInput !== null) {
+                alert('❌ Konfirmasi tidak sesuai. Data tidak dihapus.');
+            }
+        }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function payBill(customerId, month) {
+            showSection('payment');
+            document.getElementById('paymentCustomer').value = customerId;
+            loadCustomerBills();
+            document.getElementById('paymentMonth').value = month;
+            
+            const bill = usage.find(u => u.customerId === customerId && u.month === month);
+            if (bill) {
+                document.getElementById('paymentAmount').value = `Rp ${bill.bill.toLocaleString('id-ID')}`;
+            }
+        }
+
+        function initializeCharts() {
+            // Usage Chart
+            const usageCtx = document.getElementById('usageChart').getContext('2d');
+            const usageByCategory = {};
+            
+            customers.forEach(customer => {
+                if (!usageByCategory[customer.category]) {
+                    usageByCategory[customer.category] = 0;
+                }
+                const customerUsage = usage
+                    .filter(u => u.customerId === customer.id)
+                    .reduce((sum, u) => sum + u.usage, 0);
+                usageByCategory[customer.category] += customerUsage;
+            });
+            
+            new Chart(usageCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(usageByCategory),
+                    datasets: [{
+                        data: Object.values(usageByCategory),
+                        backgroundColor: ['#10B981', '#3B82F6', '#F59E0B', '#EF4444']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+            
+            // Income Chart
+            const incomeCtx = document.getElementById('incomeChart').getContext('2d');
+            const monthlyData = Array(12).fill(0);
+            
+            payments.forEach(payment => {
+                const month = new Date(payment.date).getMonth();
+                monthlyData[month] += payment.amount;
+            });
+            
+            new Chart(incomeCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+                    datasets: [{
+                        label: 'Pemasukan',
+                        data: monthlyData,
+                        borderColor: '#3B82F6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'Rp ' + value.toLocaleString('id-ID');
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Reports Functions
+        function applyReportFilter() {
+            const period = document.getElementById('reportPeriod').value;
+            const date = document.getElementById('reportDate').value;
+            const category = document.getElementById('reportCategory').value;
+            
+            generateReportData(period, date, category);
+            document.getElementById('reportResults').classList.remove('hidden');
+        }
+
+        function generateReportData(period, date, category) {
+            let filteredUsage = usage;
+            let filteredCustomers = customers;
+            
+            // Filter by date
+            if (date) {
+                const [year, month] = date.split('-');
+                if (period === 'monthly') {
+                    filteredUsage = usage.filter(u => u.month === date);
+                } else if (period === 'yearly') {
+                    filteredUsage = usage.filter(u => u.month.startsWith(year));
+                }
+            }
+            
+            // Filter by category
+            if (category) {
+                filteredCustomers = customers.filter(c => c.category === category);
+                filteredUsage = filteredUsage.filter(u => {
+                    const customer = customers.find(c => c.id === u.customerId);
+                    return customer && customer.category === category;
+                });
+            }
+            
+            // Calculate summary
+            const totalCustomers = filteredCustomers.length;
+            const totalIncome = filteredUsage.filter(u => u.paid).reduce((sum, u) => sum + u.bill, 0);
+            const totalUsage = filteredUsage.reduce((sum, u) => sum + u.usage, 0);
+            const totalOutstanding = filteredUsage.filter(u => !u.paid).reduce((sum, u) => sum + u.bill, 0);
+            
+            // Update summary cards
+            document.getElementById('reportTotalCustomers').textContent = totalCustomers;
+            document.getElementById('reportTotalIncome').textContent = `Rp ${totalIncome.toLocaleString('id-ID')}`;
+            document.getElementById('reportTotalUsage').textContent = `${totalUsage} m³`;
+            document.getElementById('reportOutstanding').textContent = `Rp ${totalOutstanding.toLocaleString('id-ID')}`;
+            
+            // Generate charts
+            generateReportCharts(filteredUsage, filteredCustomers);
+            
+            // Generate detail table
+            generateReportTable(filteredUsage);
+        }
+
+        function generateReportCharts(filteredUsage, filteredCustomers) {
+            // Usage by category chart
+            const usageByCategory = {};
+            const incomeByCategory = {};
+            
+            filteredCustomers.forEach(customer => {
+                if (!usageByCategory[customer.category]) {
+                    usageByCategory[customer.category] = 0;
+                    incomeByCategory[customer.category] = 0;
+                }
+                
+                const customerUsage = filteredUsage.filter(u => u.customerId === customer.id);
+                customerUsage.forEach(u => {
+                    usageByCategory[customer.category] += u.usage;
+                    if (u.paid) {
+                        incomeByCategory[customer.category] += u.bill;
+                    }
+                });
+            });
+            
+            // Destroy existing charts
+            if (reportUsageChart) reportUsageChart.destroy();
+            if (reportIncomeChart) reportIncomeChart.destroy();
+            
+            // Usage chart
+            const usageCtx = document.getElementById('reportUsageChart').getContext('2d');
+            reportUsageChart = new Chart(usageCtx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(usageByCategory),
+                    datasets: [{
+                        label: 'Pemakaian (m³)',
+                        data: Object.values(usageByCategory),
+                        backgroundColor: ['#10B981', '#3B82F6', '#F59E0B', '#EF4444']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+            
+            // Income chart
+            const incomeCtx = document.getElementById('reportIncomeChart').getContext('2d');
+            reportIncomeChart = new Chart(incomeCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(incomeByCategory),
+                    datasets: [{
+                        data: Object.values(incomeByCategory),
+                        backgroundColor: ['#10B981', '#3B82F6', '#F59E0B', '#EF4444']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': Rp ' + context.parsed.toLocaleString('id-ID');
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function generateReportTable(filteredUsage) {
+            const tbody = document.getElementById('reportDetailTable');
+            tbody.innerHTML = '';
+            
+            filteredUsage.forEach(record => {
+                const customer = customers.find(c => c.id === record.customerId);
+                if (!customer) return;
+                
+                const payment = payments.find(p => p.customerId === record.customerId && p.month === record.month);
+                const paymentDate = payment ? new Date(payment.date).toLocaleDateString('id-ID') : '-';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-4 py-2 text-sm">${customer.name}</td>
+                    <td class="px-4 py-2 text-sm">
+                        <span class="px-2 py-1 text-xs rounded-full ${getCategoryColor(customer.category)}">
+                            ${customer.category}
+                        </span>
+                    </td>
+                    <td class="px-4 py-2 text-sm">${record.usage} m³</td>
+                    <td class="px-4 py-2 text-sm">Rp ${record.bill.toLocaleString('id-ID')}</td>
+                    <td class="px-4 py-2 text-sm">
+                        <span class="px-2 py-1 text-xs rounded-full ${record.paid ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${record.paid ? 'Lunas' : 'Belum Bayar'}
+                        </span>
+                    </td>
+                    <td class="px-4 py-2 text-sm">${paymentDate}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function generateMonthlyReport() {
+            document.getElementById('reportPeriod').value = 'monthly';
+            applyReportFilter();
+        }
+
+        function generateOutstandingReport() {
+            // Show only outstanding bills
+            const outstandingUsage = usage.filter(u => !u.paid);
+            
+            document.getElementById('reportTotalCustomers').textContent = new Set(outstandingUsage.map(u => u.customerId)).size;
+            document.getElementById('reportTotalIncome').textContent = 'Rp 0';
+            document.getElementById('reportTotalUsage').textContent = `${outstandingUsage.reduce((sum, u) => sum + u.usage, 0)} m³`;
+            document.getElementById('reportOutstanding').textContent = `Rp ${outstandingUsage.reduce((sum, u) => sum + u.bill, 0).toLocaleString('id-ID')}`;
+            
+            generateReportTable(outstandingUsage);
+            document.getElementById('reportResults').classList.remove('hidden');
+        }
+
+        function generateUsageReport() {
+            document.getElementById('reportPeriod').value = 'monthly';
+            applyReportFilter();
+        }
+
+        // Excel Export Functions
+        function exportCustomersToExcel() {
+            const data = customers.map(customer => ({
+                'ID Pelanggan': customer.id,
+                'Nama': customer.name,
+                'Alamat': customer.address,
+                'No. Sambungan': customer.connection,
+                'Kategori': customer.category,
+                'No. HP': customer.phone
+            }));
+            
+            exportToExcelFile(data, 'Data-Pelanggan');
+        }
+
+        function exportUsageToExcel() {
+            const data = usage.map(record => {
+                const customer = customers.find(c => c.id === record.customerId);
+                return {
+                    'ID Pelanggan': record.customerId,
+                    'Nama Pelanggan': customer ? customer.name : 'Unknown',
+                    'Kategori': customer ? customer.category : 'Unknown',
+                    'Bulan': record.month,
+                    'Meter Bulan Lalu': record.previousMeter || 0,
+                    'Meter Sekarang': record.currentMeter || 0,
+                    'Pemakaian (m³)': record.usage,
+                    'Total Tagihan': record.bill,
+                    'Status': record.paid ? 'Lunas' : 'Belum Bayar'
+                };
+            });
+            
+            exportToExcelFile(data, 'Data-Pemakaian');
+        }
+
+        function exportPaymentsToExcel() {
+            const data = payments.map(payment => ({
+                'No. Struk': payment.receiptNumber,
+                'Tanggal': new Date(payment.date).toLocaleDateString('id-ID'),
+                'ID Pelanggan': payment.customerId,
+                'Nama Pelanggan': payment.customerName,
+                'Bulan': payment.month,
+                'Jumlah Tagihan': payment.amount,
+                'Jumlah Bayar': payment.paidAmount,
+                'Kembalian': payment.change,
+                'Metode Pembayaran': payment.method
+            }));
+            
+            exportToExcelFile(data, 'Data-Pembayaran');
+        }
+
+        function exportToExcelFile(data, filename) {
+            if (!window.XLSX) {
+                alert('Library Excel tidak tersedia');
+                return;
+            }
+            
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Data');
+            
+            // Auto-size columns
+            const colWidths = [];
+            if (data.length > 0) {
+                Object.keys(data[0]).forEach((key, index) => {
+                    const maxLength = Math.max(
+                        key.length,
+                        ...data.map(row => String(row[key] || '').length)
+                    );
+                    colWidths[index] = { wch: Math.min(maxLength + 2, 50) };
+                });
+                ws['!cols'] = colWidths;
+            }
+            
+            XLSX.writeFile(wb, `${filename}-${new Date().toISOString().split('T')[0]}.xlsx`);
+            alert(`Data berhasil diexport ke Excel: ${filename}.xlsx`);
+        }
+
+        // Excel Import Functions
+        function importCustomersFromExcel(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            if (!window.XLSX) {
+                alert('Library Excel tidak tersedia');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const sheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[sheetName];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                    
+                    let importedCount = 0;
+                    let skippedCount = 0;
+                    
+                    jsonData.forEach(row => {
+                        // Check required fields
+                        if (!row['ID Pelanggan'] || !row['Nama'] || !row['Alamat'] || 
+                            !row['No. Sambungan'] || !row['Kategori'] || !row['No. HP']) {
+                            skippedCount++;
+                            return;
+                        }
+                        
+                        // Check if customer already exists
+                        const existingIndex = customers.findIndex(c => c.id === row['ID Pelanggan']);
+                        
+                        const customerData = {
+                            id: row['ID Pelanggan'],
+                            name: row['Nama'],
+                            address: row['Alamat'],
+                            connection: row['No. Sambungan'],
+                            category: row['Kategori'],
+                            phone: row['No. HP']
+                        };
+                        
+                        if (existingIndex >= 0) {
+                            // Update existing customer
+                            customers[existingIndex] = customerData;
+                        } else {
+                            // Add new customer
+                            customers.push(customerData);
+                        }
+                        importedCount++;
+                    });
+                    
+                    renderCustomers();
+                    populateCustomerSelects();
+                    updateDashboard();
+                    
+                    alert(`Import berhasil!\nData diimport: ${importedCount}\nData dilewati: ${skippedCount}`);
+                    
+                } catch (error) {
+                    alert('Error membaca file Excel: ' + error.message);
+                }
+            };
+            
+            reader.readAsArrayBuffer(file);
+            event.target.value = ''; // Reset file input
+        }
+
+        function importUsageFromExcel(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            if (!window.XLSX) {
+                alert('Library Excel tidak tersedia');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const sheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[sheetName];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                    
+                    let importedCount = 0;
+                    let skippedCount = 0;
+                    
+                    jsonData.forEach(row => {
+                        // Check required fields
+                        if (!row['ID Pelanggan'] || !row['Bulan']) {
+                            skippedCount++;
+                            return;
+                        }
+                        
+                        // Validate customer exists
+                        const customer = customers.find(c => c.id === row['ID Pelanggan']);
+                        if (!customer) {
+                            skippedCount++;
+                            return;
+                        }
+                        
+                        // Get meter readings
+                        const previousMeter = parseFloat(row['Meter Bulan Lalu']) || 0;
+                        const currentMeter = parseFloat(row['Meter Sekarang']) || 0;
+                        
+                        // Calculate usage and bill
+                        let usageAmount;
+                        if (row['Pemakaian (m³)']) {
+                            usageAmount = parseFloat(row['Pemakaian (m³)']);
+                        } else if (currentMeter > previousMeter) {
+                            usageAmount = currentMeter - previousMeter;
+                        } else {
+                            skippedCount++;
+                            return;
+                        }
+                        
+                        const bill = calculateTariff(customer.category, usageAmount);
+                        
+                        // Check if usage already exists
+                        const existingIndex = usage.findIndex(u => 
+                            u.customerId === row['ID Pelanggan'] && u.month === row['Bulan']
+                        );
+                        
+                        const usageData = {
+                            customerId: row['ID Pelanggan'],
+                            month: row['Bulan'],
+                            usage: usageAmount,
+                            bill: bill,
+                            paid: row['Status'] === 'Lunas' || false,
+                            previousMeter: previousMeter,
+                            currentMeter: currentMeter
+                        };
+                        
+                        if (existingIndex >= 0) {
+                            // Update existing usage
+                            usage[existingIndex] = usageData;
+                        } else {
+                            // Add new usage
+                            usage.push(usageData);
+                        }
+                        
+                        // Update meter readings
+                        const meterIndex = meterReadings.findIndex(m => 
+                            m.customerId === row['ID Pelanggan'] && m.month === row['Bulan']
+                        );
+                        if (meterIndex >= 0) {
+                            meterReadings[meterIndex].reading = currentMeter;
+                        } else {
+                            meterReadings.push({ 
+                                customerId: row['ID Pelanggan'], 
+                                month: row['Bulan'], 
+                                reading: currentMeter 
+                            });
+                        }
+                        
+                        importedCount++;
+                    });
+                    
+                    renderUsage();
+                    updateDashboard();
+                    renderOutstandingBills();
+                    
+                    alert(`Import berhasil!\nData diimport: ${importedCount}\nData dilewati: ${skippedCount}`);
+                    
+                } catch (error) {
+                    alert('Error membaca file Excel: ' + error.message);
+                }
+            };
+            
+            reader.readAsArrayBuffer(file);
+            event.target.value = ''; // Reset file input
+        }
+
+        function importPaymentsFromExcel(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            if (!window.XLSX) {
+                alert('Library Excel tidak tersedia');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const sheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[sheetName];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                    
+                    let importedCount = 0;
+                    let skippedCount = 0;
+                    
+                    jsonData.forEach(row => {
+                        // Check required fields
+                        if (!row['ID Pelanggan'] || !row['Nama Pelanggan'] || !row['Bulan'] || 
+                            !row['Jumlah Tagihan'] || !row['Metode Pembayaran']) {
+                            skippedCount++;
+                            return;
+                        }
+                        
+                        // Parse date
+                        let paymentDate;
+                        if (row['Tanggal']) {
+                            paymentDate = new Date(row['Tanggal']).toISOString();
+                        } else {
+                            paymentDate = new Date().toISOString();
+                        }
+                        
+                        const paymentData = {
+                            id: Date.now() + Math.random(),
+                            customerId: row['ID Pelanggan'],
+                            customerName: row['Nama Pelanggan'],
+                            month: row['Bulan'],
+                            amount: parseFloat(row['Jumlah Tagihan']) || 0,
+                            paidAmount: parseFloat(row['Jumlah Bayar']) || parseFloat(row['Jumlah Tagihan']) || 0,
+                            change: parseFloat(row['Kembalian']) || 0,
+                            method: row['Metode Pembayaran'],
+                            date: paymentDate,
+                            receiptNumber: row['No. Struk'] || `RCP${Date.now()}`
+                        };
+                        
+                        // Add payment
+                        payments.push(paymentData);
+                        
+                        // Mark usage as paid
+                        const usageRecord = usage.find(u => 
+                            u.customerId === row['ID Pelanggan'] && u.month === row['Bulan']
+                        );
+                        if (usageRecord) {
+                            usageRecord.paid = true;
+                        }
+                        
+                        importedCount++;
+                    });
+                    
+                    renderUsage();
+                    renderTodayPayments();
+                    updateDashboard();
+                    renderOutstandingBills();
+                    
+                    alert(`Import berhasil!\nData diimport: ${importedCount}\nData dilewati: ${skippedCount}`);
+                    
+                } catch (error) {
+                    alert('Error membaca file Excel: ' + error.message);
+                }
+            };
+            
+            reader.readAsArrayBuffer(file);
+            event.target.value = ''; // Reset file input
+        }
+
+        function exportToExcel() {
+            const reportData = [];
+            const rows = document.querySelectorAll('#reportDetailTable tr');
+            
+            // Add headers
+            reportData.push(['Pelanggan', 'Kategori', 'Pemakaian', 'Tagihan', 'Status', 'Tanggal Bayar']);
+            
+            // Add data rows
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if (cells.length > 0) {
+                    const rowData = [];
+                    cells.forEach(cell => {
+                        rowData.push(cell.textContent.trim());
+                    });
+                    reportData.push(rowData);
+                }
+            });
+            
+            // Use new Excel export function
+            const data = reportData.slice(1).map(row => ({
+                'Pelanggan': row[0],
+                'Kategori': row[1],
+                'Pemakaian': row[2],
+                'Tagihan': row[3],
+                'Status': row[4],
+                'Tanggal Bayar': row[5]
+            }));
+            
+            exportToExcelFile(data, 'Laporan');
+        }
+
+        function exportToPDF() {
+            if (!window.jsPDF) {
+                alert('PDF library tidak tersedia');
+                return;
+            }
+            
+            const { jsPDF } = window.jsPDF;
+            const doc = new jsPDF();
+            
+            // Header
+            doc.setFontSize(16);
+            doc.text('KPSPAMS TIRTA JAYA MANDIRI SEJAHTERA', 105, 20, { align: 'center' });
+            doc.setFontSize(12);
+            doc.text('LAPORAN BULANAN', 105, 30, { align: 'center' });
+            
+            // Summary
+            doc.setFontSize(10);
+            let y = 50;
+            doc.text(`Total Pelanggan: ${document.getElementById('reportTotalCustomers').textContent}`, 20, y);
+            y += 10;
+            doc.text(`Total Pemasukan: ${document.getElementById('reportTotalIncome').textContent}`, 20, y);
+            y += 10;
+            doc.text(`Total Pemakaian: ${document.getElementById('reportTotalUsage').textContent}`, 20, y);
+            y += 10;
+            doc.text(`Total Tunggakan: ${document.getElementById('reportOutstanding').textContent}`, 20, y);
+            
+            // Table header
+            y += 20;
+            doc.text('Detail Laporan:', 20, y);
+            y += 10;
+            
+            const rows = document.querySelectorAll('#reportDetailTable tr');
+            rows.forEach((row, index) => {
+                if (y > 270) {
+                    doc.addPage();
+                    y = 20;
+                }
+                
+                const cells = row.querySelectorAll('td');
+                if (cells.length > 0) {
+                    const customerName = cells[0].textContent.trim();
+                    const category = cells[1].textContent.trim();
+                    const usage = cells[2].textContent.trim();
+                    const bill = cells[3].textContent.trim();
+                    const status = cells[4].textContent.trim();
+                    
+                    doc.text(`${customerName} | ${category} | ${usage} | ${bill} | ${status}`, 20, y);
+                    y += 8;
+                }
+            });
+            
+            doc.save(`laporan-${new Date().toISOString().split('T')[0]}.pdf`);
+            alert('Laporan berhasil diexport ke PDF!');
+        }
+
+        function sendWhatsAppNotification() {
+            const outstanding = usage.filter(u => !u.paid);
+            if (outstanding.length === 0) {
+                alert('Tidak ada tagihan tertunggak untuk dikirim notifikasi.');
+                return;
+            }
+            
+            let notificationCount = 0;
+            outstanding.forEach(bill => {
+                const customer = customers.find(c => c.id === bill.customerId);
+                if (customer && customer.phone) {
+                    const message = `Halo ${customer.name}, tagihan air bulan ${formatMonth(bill.month)} sebesar Rp ${bill.bill.toLocaleString('id-ID')} belum dibayar. Mohon segera melakukan pembayaran. Terima kasih.`;
+                    const whatsappUrl = `https://wa.me/${customer.phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+                    
+                    // Open WhatsApp in new tab
+                    window.open(whatsappUrl, '_blank');
+                    notificationCount++;
+                }
+            });
+            
+            alert(`Notifikasi WhatsApp berhasil disiapkan untuk ${notificationCount} pelanggan. Silakan kirim pesan satu per satu melalui tab yang terbuka.`);
+        }
+
+        function printReport() {
+            const reportResults = document.getElementById('reportResults');
+            if (reportResults.classList.contains('hidden')) {
+                alert('Silakan generate laporan terlebih dahulu!');
+                return;
+            }
+            
+            const printWindow = window.open('', '_blank');
+            const reportContent = reportResults.innerHTML;
+            
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Laporan KPSPAMS Tirta Jaya</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        .text-center { text-align: center; }
+                        .font-bold { font-weight: bold; }
+                        .grid { display: grid; }
+                        .grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
+                        .gap-4 { gap: 1rem; }
+                        .p-4 { padding: 1rem; }
+                        .rounded-lg { border-radius: 0.5rem; }
+                        .bg-blue-50 { background-color: #eff6ff; }
+                        .bg-green-50 { background-color: #f0fdf4; }
+                        .bg-purple-50 { background-color: #faf5ff; }
+                        .bg-red-50 { background-color: #fef2f2; }
+                        .text-sm { font-size: 0.875rem; }
+                        .text-2xl { font-size: 1.5rem; }
+                        .mb-6 { margin-bottom: 1.5rem; }
+                        .mb-4 { margin-bottom: 1rem; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                        th { background-color: #f5f5f5; }
+                        @media print {
+                            body { margin: 0; }
+                            .no-print { display: none; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="text-center mb-6">
+                        <h1 class="font-bold text-2xl">KPSPAMS TIRTA JAYA MANDIRI SEJAHTERA</h1>
+                        <h2>LAPORAN BULANAN</h2>
+                        <p>Tanggal: ${new Date().toLocaleDateString('id-ID')}</p>
+                    </div>
+                    ${reportContent}
+                </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            printWindow.focus();
+            
+            setTimeout(() => {
+                printWindow.print();
+                printWindow.close();
+            }, 250);
+        }
+
+        function sendEmailReport() {
+            const reportData = [];
+            const rows = document.querySelectorAll('#reportDetailTable tr');
+            
+            // Prepare email content
+            let emailBody = `Laporan KPSPAMS Tirta Jaya Mandiri Sejahtera\n`;
+            emailBody += `Tanggal: ${new Date().toLocaleDateString('id-ID')}\n\n`;
+            emailBody += `Ringkasan:\n`;
+            emailBody += `- Total Pelanggan: ${document.getElementById('reportTotalCustomers').textContent}\n`;
+            emailBody += `- Total Pemasukan: ${document.getElementById('reportTotalIncome').textContent}\n`;
+            emailBody += `- Total Pemakaian: ${document.getElementById('reportTotalUsage').textContent}\n`;
+            emailBody += `- Total Tunggakan: ${document.getElementById('reportOutstanding').textContent}\n\n`;
+            emailBody += `Detail laporan terlampir dalam file CSV.\n\n`;
+            emailBody += `Terima kasih.`;
+            
+            const subject = `Laporan KPSPAMS - ${new Date().toLocaleDateString('id-ID')}`;
+            const mailtoLink = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody)}`;
+            
+            window.open(mailtoLink, '_blank');
+            alert('Email client akan terbuka. Jangan lupa lampirkan file CSV yang sudah diexport!');
+        }
+
+        // Utility Functions
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function editCustomer(customerId) {
+            const customer = customers.find(c => c.id === customerId);
+            if (!customer) return;
+            
+            // Fill form with existing data
+            document.getElementById('customerId').value = customer.id;
+            document.getElementById('customerName').value = customer.name;
+            document.getElementById('customerAddress').value = customer.address;
+            document.getElementById('customerConnection').value = customer.connection;
+            document.getElementById('customerCategory').value = customer.category;
+            document.getElementById('customerPhone').value = customer.phone;
+            
+            // Disable ID field for editing
+            document.getElementById('customerId').disabled = true;
+            
+            // Change form title and button
+            document.querySelector('#addCustomerModal h3').textContent = 'Edit Pelanggan';
+            document.querySelector('#addCustomerForm button[type="submit"]').textContent = 'Update';
+            
+            // Show modal
+            document.getElementById('addCustomerModal').classList.remove('hidden');
+            
+            // Store edit mode
+            window.editingCustomerId = customerId;
+        }
+
+        function deleteCustomer(customerId) {
+            const customer = customers.find(c => c.id === customerId);
+            if (!customer) {
+                alert('Data pelanggan tidak ditemukan!');
+                return;
+            }
+            
+            // Check if customer has usage records
+            const customerUsage = usage.filter(u => u.customerId === customerId);
+            const customerPayments = payments.filter(p => p.customerId === customerId);
+            
+            let confirmMessage = `Yakin ingin menghapus pelanggan "${customer.name}"?`;
+            
+            if (customerUsage.length > 0 || customerPayments.length > 0) {
+                confirmMessage += `\n\nPerhatian: Pelanggan ini memiliki:`;
+                if (customerUsage.length > 0) {
+                    confirmMessage += `\n- ${customerUsage.length} data pemakaian`;
+                }
+                if (customerPayments.length > 0) {
+                    confirmMessage += `\n- ${customerPayments.length} data pembayaran`;
+                }
+                confirmMessage += `\n\nSemua data terkait akan ikut terhapus!`;
+            }
+            
+            if (confirm(confirmMessage)) {
+                try {
+                    // Remove customer
+                    const customerIndex = customers.findIndex(c => c.id === customerId);
+                    if (customerIndex >= 0) {
+                        customers.splice(customerIndex, 1);
+                    }
+                    
+                    // Remove related usage records
+                    for (let i = usage.length - 1; i >= 0; i--) {
+                        if (usage[i].customerId === customerId) {
+                            usage.splice(i, 1);
+                        }
+                    }
+                    
+                    // Remove related payments
+                    for (let i = payments.length - 1; i >= 0; i--) {
+                        if (payments[i].customerId === customerId) {
+                            payments.splice(i, 1);
+                        }
+                    }
+                    
+                    // Remove related meter readings
+                    for (let i = meterReadings.length - 1; i >= 0; i--) {
+                        if (meterReadings[i].customerId === customerId) {
+                            meterReadings.splice(i, 1);
+                        }
+                    }
+                    
+                    // Update all displays
+                    renderCustomers();
+                    renderUsage();
+                    renderTodayPayments();
+                    populateCustomerSelects();
+                    updateDashboard();
+                    renderOutstandingBills();
+                    
+                    alert(`Pelanggan "${customer.name}" dan semua data terkait berhasil dihapus!`);
+                    
+                } catch (error) {
+                    console.error('Error deleting customer:', error);
+                    alert('Terjadi kesalahan saat menghapus data pelanggan!');
+                }
+            }
+        }
+
+        function editUsage(customerId, month) {
+            const usageRecord = usage.find(u => u.customerId === customerId && u.month === month);
+            const customer = customers.find(c => c.id === customerId);
+            
+            if (!usageRecord || !customer) return;
+            
+            if (usageRecord.paid) {
+                if (!confirm('Data pemakaian ini sudah dibayar. Yakin ingin mengedit? Status pembayaran akan direset.')) {
+                    return;
+                }
+            }
+            
+            // Fill form with existing data
+            document.getElementById('usageCustomerId').value = customerId;
+            document.getElementById('usageMonthInput').value = month;
+            document.getElementById('previousMeter').value = usageRecord.previousMeter || 0;
+            document.getElementById('currentMeter').value = usageRecord.currentMeter || 0;
+            document.getElementById('usageAmount').value = usageRecord.usage;
+            
+            // Disable customer and month fields for editing
+            document.getElementById('usageCustomerId').disabled = true;
+            document.getElementById('usageMonthInput').disabled = true;
+            
+            // Calculate and show bill
+            calculateBill();
+            
+            // Change form title and button
+            document.querySelector('#addUsageModal h3').textContent = 'Edit Pemakaian Air';
+            document.querySelector('#addUsageForm button[type="submit"]').textContent = 'Update';
+            
+            // Show modal
+            document.getElementById('addUsageModal').classList.remove('hidden');
+            
+            // Store edit mode
+            window.editingUsage = { customerId, month };
+        }
+
+        function deleteAllCustomers() {
+            const totalCustomers = customers.length;
+            const totalUsage = usage.length;
+            const totalPayments = payments.length;
+            const totalMeterReadings = meterReadings.length;
+            
+            if (totalCustomers === 0) {
+                alert('Tidak ada data pelanggan untuk dihapus!');
+                return;
+            }
+            
+            let confirmMessage = `⚠️ PERINGATAN: Anda akan menghapus SEMUA DATA SISTEM!\n\n`;
+            confirmMessage += `Data yang akan dihapus:\n`;
+            confirmMessage += `• ${totalCustomers} data pelanggan\n`;
+            confirmMessage += `• ${totalUsage} data pemakaian\n`;
+            confirmMessage += `• ${totalPayments} data pembayaran\n`;
+            confirmMessage += `• ${totalMeterReadings} data meter\n\n`;
+            confirmMessage += `TINDAKAN INI TIDAK DAPAT DIBATALKAN!\n\n`;
+            confirmMessage += `Ketik "HAPUS SEMUA" untuk konfirmasi:`;
+            
+            const userInput = prompt(confirmMessage);
+            
+            if (userInput === "HAPUS SEMUA") {
+                try {
+                    // Clear all data arrays
+                    customers.length = 0;
+                    usage.length = 0;
+                    payments.length = 0;
+                    meterReadings.length = 0;
+                    
+                    // Update all displays
+                    renderCustomers();
+                    renderUsage();
+                    renderTodayPayments();
+                    populateCustomerSelects();
+                    updateDashboard();
+                    renderOutstandingBills();
+                    
+                    // Hide report results if shown
+                    document.getElementById('reportResults').classList.add('hidden');
+                    
+                    alert(`✅ SEMUA DATA BERHASIL DIHAPUS!\n\nTotal data yang dihapus:\n• ${totalCustomers} pelanggan\n• ${totalUsage} pemakaian\n• ${totalPayments} pembayaran\n• ${totalMeterReadings} meter\n\nSistem telah direset ke kondisi awal.`);
+                    
+                } catch (error) {
+                    console.error('Error deleting all data:', error);
+                    alert('❌ Terjadi kesalahan saat menghapus data!');
+                }
+            } else if (userInput !== null) {
+                alert('❌ Konfirmasi tidak sesuai. Data tidak dihapus.');
+            }
+        }
+
+        function logout() {
+            if (confirm('Yakin ingin keluar?')) {
+                alert('Logout berhasil!');
+            }
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98273f7d70289c5f',t:'MTc1ODQzMzQzOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
